@@ -9,6 +9,13 @@ changes or monthly dependencies are due. One master agent selects work and
 launches one worker per affected extension. Workers test, commit, patch, push,
 and publish packages that are public and already on npm.
 
+`pi update --extensions` runs before maintenance and again after the master
+finishes, so releases published during maintenance are installed the same night.
+Update failures fail the service and leave the saved version unchanged for retry.
+This updates the running user's configured Pi packages (plus project packages in
+the service's working directory), not other users' installations or every project.
+Local-path packages and pinned versions follow Pi's normal update rules.
+
 Before the master starts, Evergreen installs `maintainer` and `test-summarizer`
 agent cards in `<extensionsDir>/.pi/agents/`, appending the shared `rules.md` to
 each. The master selects the worker preset for maintainers and the junior preset
@@ -24,6 +31,10 @@ Copy `.env.example` to `.env` and set the extensions directory, GitHub owner,
 master/worker model, junior model, e2e model, and NPM_TOKEN. Models use
 `provider/model:thinking`. The run passes a temporary npm configuration to agents
 and removes it when finished.
+
+`.env` also caps pi-limits-wait retries for unattended runs. Without the cap, an
+unclassified error such as a revoked login is retried forever and the run hangs.
+Rate-limit waits are unaffected.
 
 Repos qualify through a Pi dependency, a `pi` package.json field, or the
 `pi-package` keyword. Initialization discards uncommitted checkout changes.
