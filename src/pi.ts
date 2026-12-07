@@ -6,6 +6,11 @@ import { checked, command } from './io.ts';
 export async function updatePi(cwd: string): Promise<void> {
   console.log('Updating Pi through mise and updating installed extensions');
   await checked('mise', ['upgrade', 'pi'], cwd);
+  await updateExtensions(cwd);
+}
+
+export async function updateExtensions(cwd: string): Promise<void> {
+  console.log('Updating installed Pi packages with pi update --extensions');
   await checked('pi', ['update', '--extensions'], cwd);
 }
 

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { createNpmrc, firstRuns, masterAgent } from './agents.ts';
 import { loadConfig, projectDir } from './config.ts';
 import { readOptional } from './io.ts';
-import { resolvePi, updatePi } from './pi.ts';
+import { resolvePi, updateExtensions, updatePi } from './pi.ts';
 import { decideRun, type State } from './pure.ts';
 import { syncRepos } from './repos.ts';
 import { testRepos, writeManifest } from './steps.ts';
@@ -62,6 +62,9 @@ async function run(): Promise<void> {
       newVersion: pi.version, changelog: pi.changelog,
       depsUpdate: String(decision.depsUpdate), pullFailures: pullFailures.join('\n') || 'None',
     });
+    // Maintainers may have published new releases since the initial update.
+    // Reconcile even after a failed master, which may have partially published.
+    await updateExtensions(projectDir);
     if (code !== 0) {
       console.log(`Master exited ${code}; state unchanged for next night's retry`);
       process.exitCode = 1;
